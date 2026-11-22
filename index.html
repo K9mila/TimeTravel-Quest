@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeTravel Quest — демо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, curious adventure for 11–14 year olds, following the team's mockups
+   IDEA: a broken time archive — every screen is a drawer of that archive
+   PICTURE: live 3D scenes (portal, scribe's workshop table, artifact pedestal)
+   COLOUR and TYPE: the mockups' parchment, cocoa ink and honey-gold; Nunito
+   LAYOUT: mockup layouts kept, stacked under 760px with a bottom nav like the mobile mockup */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7efe3,#1b140e);--card:light-dark(#fffbf3,#271d15);--line:light-dark(#e2cfb3,#4a3828);
+--ink:light-dark(#4a2f1d,#f4e7d3);--mut:light-dark(#7a5c43,#c8b193);--gold:light-dark(#f1dca6,#6e5523);
+--gold2:light-dark(#ebd18a,#86672b);--sand:light-dark(#e8dac4,#3a2c20);--ok:light-dark(#3d7a37,#93d48a);
+--bad:light-dark(#b0402a,#f2917b);--stage:light-dark(#f3e4cb,#2f2318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:16px;padding:20px max(4vw,16px);max-width:1240px;margin:auto}
+.brand{background:none;border:0;font-weight:800;font-size:18px;padding:8px 0}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:10px 12px;border-radius:10px;font-weight:600;min-height:44px}
+nav button:hover,nav button.on{background:var(--gold)}
+.pts{font-weight:800;background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:999px;white-space:nowrap}
+main{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 80px}
+.screen{display:none}.screen.on{display:block;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.crumb{font-size:13px;font-weight:700;color:var(--mut);margin:8px 0 6px}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,52px);font-weight:800}h1 span{display:block;font-size:.7em;margin-top:10px}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800;margin-bottom:8px}h3{font-size:20px;font-weight:700}
+.sub{color:var(--mut);font-size:17px;margin:0 0 22px}
+.small{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--gold);padding:12px 22px;border-radius:12px;font-weight:800;min-height:46px;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(.96);transform:translateY(-2px)}.btn:active{transform:translateY(1px)}
+.btn.b2{background:var(--gold2)}.btn.b3{background:var(--sand)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;flex:1}
+.fig3{position:relative}.fig3>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;padding-top:clamp(10px,4vw,48px)}
+.hero p{font-size:18px;color:var(--mut);max-width:34em}
+#pform{margin:20px 0;max-width:460px}#pform label{display:block;font-weight:700;margin-bottom:8px}
+.portal{padding:16px 16px 22px;text-align:left}
+#portalBox{aspect-ratio:1/1;max-height:420px;margin:auto;cursor:pointer}
+.plabel{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:.04em;pointer-events:none}
+.no3d #portalBox{background:radial-gradient(circle,transparent 0 38%,var(--mut) 38.5% 39.5%,transparent 40% 46%,#9a6c34 46.5% 48%,transparent 48.5%)}
+.portal .small{margin:8px 10px 0;font-size:16px}
+/* map */
+.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:16px;perspective:900px;margin-bottom:28px}
+.ch{display:flex;flex-direction:column;gap:6px;min-height:320px;transition:transform .2s ease,box-shadow .2s;transform-style:preserve-3d;padding:20px 16px 16px}
+.ch:hover{box-shadow:0 18px 40px -20px #5a3a1c88}
+.ch .num{font-size:38px;font-weight:600;margin-bottom:14px;transform:translateZ(30px)}
+.ch b{font-size:17px}.ch .st{font-weight:600}.ch.lock .st,.ch.lock .note{color:var(--mut)}
+.ch .note{font-size:14px;flex:1}
+.bar{height:6px;border-radius:9px;background:var(--sand);overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--gold2)}
+.ch .btn{transform:translateZ(24px)}.ch.lock .btn{background:var(--sand)}
+/* mission */
+.mgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:20px}
+.mleft{display:grid;gap:20px}
+.scene{padding:20px}
+#sceneBox{height:clamp(260px,34vw,380px);border-radius:14px;background:radial-gradient(ellipse at 50% 30%,var(--card),var(--stage));margin:14px 0 12px;overflow:hidden}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--sand);padding:10px 16px;border-radius:12px;font-weight:700;min-height:44px}
+.chip.seen{background:var(--gold)}.chip.sel{outline:2px solid var(--ink)}
+.talk .who{font-weight:700;color:var(--mut);margin:0 0 4px}.talk p{margin:0;font-size:17px}
+.echo{display:flex;flex-direction:column;gap:12px;align-self:start}
+.echo p{margin:0;color:var(--mut);font-size:17px}
+.answers{display:grid;gap:12px;margin-top:10px}
+.ans{text-align:left;border:0;background:var(--gold);padding:13px 18px;border-radius:12px;font-weight:700;min-height:48px;transition:transform .15s}
+.ans:nth-child(even){background:var(--sand)}
+.ans:hover:not(:disabled){transform:translateX(4px)}
+.ans.good{background:var(--ok);color:var(--card)}.ans.bad{background:var(--bad);color:var(--card);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hint{background:var(--gold2)}
+.fb{min-height:1.5em;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+/* inventory */
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;align-content:start}
+.slot{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 10px;text-align:center;font-weight:700;font-size:14px;transition:transform .25s}
+.slot svg{width:64px;height:64px;display:block;margin:4px auto 8px}
+.slot:hover:not(:disabled){transform:translateY(-4px) rotateX(8deg)}
+.slot.sel{border-color:var(--ink)}.slot:disabled{color:var(--mut);cursor:default}
+.idetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+#invBox{height:300px;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,var(--card),var(--stage))}
+#iDesc{color:var(--mut);font-size:17px}
+/* chronology */
+.cgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.events{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ev{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 12px 20px;transition:transform .3s,border-color .3s}
+.ev .t{flex:1}.ev .t b{display:block;font-size:17px}.ev .era{font-size:13px;color:var(--mut);font-weight:700}
+.ev .yr{font-weight:800;color:var(--ok);white-space:nowrap}
+.ev .arr{display:flex;gap:6px}.ev .arr button{border:0;background:var(--sand);border-radius:10px;min-width:44px;min-height:44px;font-weight:800}
+.ev.bad{border-color:var(--bad)}.ev.mark{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold)}.ev.moved{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.025)}}
+.cgrid aside{display:flex;flex-direction:column;gap:12px;align-self:start}.cgrid aside p{margin:0;color:var(--mut)}
+/* modal, warp, toast */
+.modal{position:fixed;inset:0;background:#2a1a0e88;display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.mcard{background:var(--card);border-radius:22px;padding:28px;max-width:480px;width:100%;border:1.5px solid var(--line);animation:rise .35s both;max-height:90vh;overflow:auto}
+.mcard p{color:var(--mut);font-size:17px}
+.flip{perspective:600px;width:120px;height:120px;margin:0 auto 14px}
+.flip div{width:100%;height:100%;border-radius:20px;background:var(--gold);display:grid;place-items:center;animation:spin 1.4s cubic-bezier(.2,.8,.3,1) both;box-shadow:0 14px 30px -14px #5a3a1c}
+.flip svg{width:78px;height:78px}
+@keyframes spin{from{transform:rotateY(-540deg) scale(.4)}}
+.warp{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;background:radial-gradient(circle,transparent 0 8%,var(--bg) 45%)}
+.warp.go{animation:warp .75s ease}
+@keyframes warp{0%{opacity:0;transform:scale(2)}45%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.3s;z-index:40;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{font-size:13px;color:var(--mut);margin-top:40px}
+@media(max-width:760px){
+ .hero,.mgrid,.igrid,.cgrid,.idetail{grid-template-columns:minmax(0,1fr)}
+ .portal{order:-1}#portalBox{max-height:260px}
+ nav{position:fixed;left:0;right:0;bottom:0;background:var(--sand);justify-content:space-around;padding:6px;z-index:10;margin:0}
+ main{padding-bottom:110px}.toast{bottom:84px}
+ .ch{min-height:0}.ch .num{margin-bottom:4px}
+ .ev{flex-wrap:wrap}.ev .arr{width:100%;justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <button class="brand" data-go="start">TQ / TIMETRAVEL QUEST</button>
+ <nav id="nav"><button data-go="map">Карта</button><button data-go="inv">Инвентар</button><button data-go="chrono">Хронология</button><button data-go="profile">Профил</button></nav>
+ <div class="pts" id="pts">0 т.</div>
+</header>
+<main>
+<section id="s-start" class="screen on">
+ <div class="hero">
+  <div>
+   <p class="crumb">Начален екран</p>
+   <h1>Миналото е тук.<span>Но не е на мястото си.</span></h1>
+   <p>Пет епохи. Разместени следи. Един счупен архив. Открий грешките и възстанови историята.</p>
+   <form id="pform" hidden><label for="pname" id="plabel">Как да те наричаме, изследователю?</label>
+    <div class="row"><input id="pname" maxlength="20" autocomplete="off" placeholder="Твоето име"><button class="btn b2">Тръгвам</button></div></form>
+   <div class="row" id="startBtns"><button class="btn" id="bNew">Създай профил</button><button class="btn b2" id="bIn">Вход</button></div>
+   <p class="small" style="margin-top:28px">За ученици от 5.–8. клас<br>Кратки мисии • Подсказки • Запазен напредък</p>
+  </div>
+  <div class="card portal"><div class="fig3" id="portalBox" title="Докосни архива"><canvas id="cvPortal"></canvas><div class="plabel">АРХИВ</div></div>
+   <p class="small">Статус: <b id="pStatus">времеви разрив</b><br><span id="pStatus2">Нужен е изследовател</span></p></div>
+ </div>
+</section>
+
+<section id="s-map" class="screen">
+ <p class="crumb">Карта на архива</p><h2>Твоята експедиция</h2><p class="sub" id="mapSub"></p>
+ <div class="chapters" id="chapters"></div>
+ <p class="sub">Архивът пази завършените задачи след всяка мисия.</p>
+</section>
+
+<section id="s-mission" class="screen">
+ <p class="crumb" id="mCrumb"></p><h2 id="mTitle"></h2>
+ <div class="mgrid">
+  <div class="mleft">
+   <div class="card scene"><h3 id="mPlace"></h3><div class="fig3" id="sceneBox"><canvas id="cvScene"></canvas></div>
+    <div class="chips" id="chips"></div><p class="small" id="sceneHint" style="margin:12px 0 0">Завърти и избери обект, за да прочетеш следата.</p></div>
+   <div class="card talk"><p class="who" id="who"></p><p id="say"></p></div>
+  </div>
+  <aside class="card echo"><h3 id="echoH"></h3><p id="echoQ"></p><div class="answers" id="answers"></div>
+   <button class="btn hint" id="bHint">Подсказка</button><p class="fb" id="fb" aria-live="polite"></p><p class="small" id="mFoot"></p></aside>
+ </div>
+</section>
+
+<section id="s-inv" class="screen">
+ <p class="crumb">Инвентар</p><h2>Следите, които възстанови</h2><p class="sub">Дигитални копия от Архива на времето</p>
+ <div class="igrid"><div class="slots" id="slots"></div>
+  <div class="card idetail"><div class="fig3" id="invBox"><canvas id="cvInv"></canvas></div>
+   <div><h3 id="iName">Какво разказва този предмет?</h3><p id="iDesc">Избери спечелен предмет вляво, за да го разгледаш отблизо.</p>
+    <button class="btn" id="bSrc" hidden>Как го знаем?</button><p class="small" id="iSrc"></p></div></div></div>
+</section>
+
+<section id="s-chrono" class="screen">
+ <p class="crumb">Хронология</p><h2>Възстанови реда на събитията</h2><p class="sub">Използвай стрелките. После провери подредбата.</p>
+ <div class="cgrid"><ol class="events" id="events"></ol>
+  <aside class="card"><h3>Архивна проверка</h3><p>Виждаш нарушен ред? Премести картите — най-старото събитие е най-горе.</p><p>Подсказката посочва една проблемна двойка.</p>
+   <button class="btn" id="bCheck">Провери реда</button><button class="btn b3" id="bCHint">Подсказка</button><p class="fb" id="cfb" aria-live="polite"></p></aside></div>
+</section>
+<p class="foot">Демо версия • Две отключени епохи • Напредъкът се пази в този браузър</p>
+</main>
+<div class="modal" id="modal" hidden><div class="mcard" role="dialog" aria-modal="true"><div id="mBody"></div><div class="row" id="mBtns" style="margin-top:18px"></div></div></div>
+<div class="warp" id="warp"></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- данни ---------- */
+const REW={
+ papyrus:{name:'Папирусен запис',desc:'Папирусът се прави от сърцевината на стъблата на растението папирус: ивиците се нареждат на два пласта, пресоват се и изсъхват в здрав лист.',src:'Запазени са хиляди египетски папируси — сметки, писма и приказки. Сухият климат на пустинята ги е опазил до днес.'},
+ reed:{name:'Писарска палитра',desc:'Палитрата има гнезда за черно мастило от сажди и червено от охра. С червеното писарите отбелязвали заглавия и важни места.',src:'Палитри на писари са открити в египетски гробници — някои още пазят остатъци от мастило.'},
+ pyramid:{name:'Камък от Гиза',desc:'Голямата пирамида е построена около 2560 г. пр.Хр. за фараона Хуфу (Хеопс). Повече от 3800 години тя е най-високата постройка, правена от хора.',src:'Надписи, оставени от строителните групи във вътрешните камери, споменават името на Хуфу.'},
+ wheat:{name:'Житен сноп',desc:'След като водите на Нил се оттеглели, по бреговете оставала черна плодородна тиня. Египтяните наричали земята си Кемет — „черната земя“.',src:'Египетският календар започва годината със сезона на разлива — толкова важен е бил той за живота им.'},
+ amphora:{name:'Глинена амфора',desc:'Амфорите пренасяли зехтин, вино и зърно из цялото Средиземноморие. Острото им дъно се забивало в пясъка или се подпирало на стойки.',src:'Хиляди амфори са извадени от потънали антични кораби по дъното на Средиземно и Черно море.'},
+ wreath:{name:'Маслинов венец',desc:'Венецът се плетял от клонки на свещената маслина край храма на Зевс в Олимпия. Славата на победителя струвала повече от злато.',src:'Древногръцки автори описват свещената маслина в Олимпия и венците от нея.'},
+ seal:{name:'Архивен печат',desc:'Печатът на Архива на времето. Получаваш го, когато подредиш пет епохи в правилния ред — от пирамидите до първата железница в българските земи.',src:'Всяка дата в хронологията е проверена спрямо учебни и енциклопедични източници.'}};
+const CH=[
+ {id:'egypt',name:'Древен Египет',place:'Работилницата на писаря',guide:'Писарят',
+  intro:'„Добре дошъл, изследователю! Архивът се счупи и в работилницата ми се появиха странни неща. Помогни ми да подредя историята.“',
+  tasks:[
+  {type:'odd',title:'Предметът, който не принадлежи тук',line:'„Разгледай записите ми. Един предмет е попаднал тук по погрешка.“',
+   items:[{k:'papyrus',name:'Папирус',label:'Папирусният запис',clue:'Лист от стъблата на растението папирус, което расте покрай Нил. Писарите водели на него сметки и писма.'},
+    {k:'reed',name:'Тръстика',label:'Тръстиковата четка',clue:'Тънка тръстика, чийто край писарят сдъвквал на четчица. До нея — палитра с черно и червено мастило.'},
+    {k:'ticket',name:'Билет',label:'Железопътният билет',clue:'Хартиен билет за влак Русе — Варна, 1866 г. Първите обществени железници се появяват едва през XIX век.'}],
+   q:'Провери за какво се използва всеки предмет. Кой противоречи на контекста на работилницата?',ok:2,
+   hint:'Кой предмет има нужда от машина, изобретена хиляди години по-късно?',
+   win:'Точно така! Железниците се появяват през XIX век — около 4000 години след писарите на Египет.',
+   no:['Папирусът е основният материал за писане в Египет. Той е на мястото си.','Тръстиковата четка е инструментът на всеки писар. Тя принадлежи тук.'],reward:'papyrus'},
+  {type:'quiz',title:'Черно и червено',line:'„Без мастило писарят е безсилен. Погледни палитрата ми.“',obj:'reed',objName:'Палитра',
+   look:'Палитрата има две вдлъбнатини с изсъхнало мастило — една тъмна и една с цвят на ръжда.',
+   q:'Какви цветове мастило използвали египетските писари най-често?',opts:['Черно и червено','Синьо и зелено','Златно и сребърно'],ok:0,
+   hint:'Огледай гнездата на палитрата — единият цвят идва от сажди, другият от червена глина (охра).',
+   win:'Браво! Черното било за основния текст, а червеното — за заглавия и важни думи.',
+   no:['','Синьото и зеленото се използвали в рисунките по стените, но не и за писане.','Златото и среброто били скъпи — с тях се украсявало, не се пишело.'],reward:'reed'},
+  {type:'quiz',title:'Каменната планина',line:'„Край Гиза се издига каменна планина, построена от хора.“',obj:'pyramid',objName:'Пирамида',
+   look:'Голямата пирамида е висока около 146 метра и е построена от над два милиона каменни блока.',
+   q:'За кой фараон е построена Голямата пирамида в Гиза?',opts:['Тутанкамон','Хеопс (Хуфу)','Клеопатра'],ok:1,
+   hint:'Пирамидата е строена около 2560 г. пр.Хр. Тутанкамон и Клеопатра живеят много по-късно.',
+   win:'Правилно! Пирамидата е гробница на фараона Хуфу, когото гърците наричат Хеопс.',
+   no:['Тутанкамон живее около 1200 години след строежа на пирамидата.','','Клеопатра е по-близо във времето до нас, отколкото до строежа на пирамидата!'],reward:'pyramid'},
+  {type:'quiz',title:'Даровете на Нил',line:'„Всяко лято реката излиза от бреговете си. И всички се радват.“',obj:'wheat',objName:'Житен сноп',
+   look:'Житото в Египет растяло в тясна ивица земя покрай реката. Отвъд нея започва пустинята.',
+   q:'Защо ежегодните разливи на Нил били толкова важни за египтяните?',opts:['Носели злато от планините','Пазели градовете от врагове','Оставяли плодородна тиня по полетата'],ok:2,
+   hint:'Погледни снопа жито. Какво му трябва, за да расте в пустинята?',
+   win:'Точно! Тинята правела полята толкова плодородни, че Египет хранел и съседите си.',
+   no:['Златото в Египет се добивало в мини, не идвало с реката.','Разливът наводнявал полята, а не служел за защита.'],reward:'wheat'}]},
+ {id:'antiq',name:'Античност',place:'Олимпия, Гърция',guide:'Съдията на игрите',
+  intro:'„Игрите в чест на Зевс започват скоро, а сред даровете за атлетите се е промъкнало нещо от бъдещето!“',
+  tasks:[
+  {type:'odd',title:'Странният дар',line:'„Подредих даровете за атлетите. Един от тях не съм виждал никога.“',
+   items:[{k:'amphora',name:'Амфора',label:'Глинената амфора',clue:'Глинен съд с две дръжки за зехтин или вино. Победителите в игрите в Атина получавали амфори със зехтин.'},
+    {k:'wreath',name:'Венец',label:'Маслиновият венец',clue:'Венец от клонки на свещената маслина — наградата за победителите в Олимпия.'},
+    {k:'watch',name:'Часовник',label:'Джобният часовник',clue:'Механичен часовник с пружина, който се побира в джоба. Такива се появяват в Европа чак през XVI век.'}],
+   q:'Кой от даровете не може да съществува в Древна Гърция?',ok:2,
+   hint:'Гърците мерели времето по слънцето и с водни часовници. Нещо тук има пружина и зъбни колела.',
+   win:'Браво! Джобните часовници идват около 2000 години по-късно.',
+   no:['Амфорите са навсякъде в античния свят — за зехтин, вино и зърно.','Маслиновият венец е точно наградата в Олимпия.'],reward:'amphora'},
+  {type:'quiz',title:'Наградата на победителя',line:'„Победителят ще получи нещо по-ценно от злато. Знаеш ли какво?“',obj:'wreath',objName:'Венец',
+   look:'Венецът е от клонки на маслина. Листата му са тесни, сребристо-зелени.',
+   q:'Какво получавал победителят на древните Олимпийски игри в самата Олимпия?',opts:['Златен медал','Маслинов венец','Сребърна чаша'],ok:1,
+   hint:'Медалите се появяват едва при съвременните Олимпийски игри, от 1896 г.',
+   win:'Правилно! А у дома победителят бил посрещан като герой.',
+   no:['Медалите са измислени за съвременните игри — хиляди години по-късно.','','Чаши и съдове давали на други игри, но в Олимпия наградата била друга.'],reward:'wreath'}]},
+ {id:'med',name:'Средновековие'},{id:'ren',name:'Ренесанс'},{id:'ind',name:'Индустриална епоха'}];
+const EV=[{t:'Строеж на Голямата пирамида в Гиза',e:'Египет',y:'ок. 2560 г. пр.Хр.'},{t:'Първите известни Олимпийски игри',e:'Античност',y:'776 г. пр.Хр.'},
+ {t:'Създаване на българската държава на Дунав',e:'Средновековие',y:'681 г.'},{t:'Леонардо да Винчи започва „Мона Лиза“',e:'Ренесанс',y:'ок. 1503 г.'},
+ {t:'Първата железница в българските земи: Русе — Варна',e:'Индустриализация',y:'1866 г.'}];
+const ICON={
+ papyrus:'<rect x="14" y="8" width="36" height="48" rx="3" fill="#e6c983"/><path d="M20 20h22M20 28h14M20 36h22M20 44h14" stroke="#6b4a2b" stroke-width="3"/>',
+ reed:'<rect x="6" y="24" width="52" height="16" rx="4" fill="#d9ccb0"/><circle cx="16" cy="32" r="4" fill="#222"/><circle cx="27" cy="32" r="4" fill="#b2412b"/><path d="M10 50 54 14" stroke="#9b7a3c" stroke-width="3"/>',
+ pyramid:'<path d="M32 10 58 52H6z" fill="#d8b36a"/><path d="M32 10 58 52H32z" fill="#b8924d"/><path d="M4 54h56" stroke="#9a6c34" stroke-width="3"/>',
+ wheat:'<g stroke="#c9a04a" stroke-width="3"><path d="M32 58V20M32 58 22 22M32 58 42 22"/></g><g fill="#d9b25a"><ellipse cx="32" cy="14" rx="4" ry="9"/><ellipse cx="21" cy="17" rx="4" ry="8"/><ellipse cx="43" cy="17" rx="4" ry="8"/></g>',
+ amphora:'<path d="M26 8h12v8c10 6 14 16 12 28-2 8-8 14-18 16-10-2-16-8-18-16-2-12 2-22 12-28z" fill="#b5572f"/><path d="M14 30h36" stroke="#2b1b12" stroke-width="4"/><path d="M26 14c-8 0-10 8-8 12M38 14c8 0 10 8 8 12" stroke="#b5572f" stroke-width="3" fill="none"/>',
+ wreath:'<circle cx="32" cy="34" r="20" fill="none" stroke="#6b7d3a" stroke-width="3"/><g fill="#8aa04f"><ellipse cx="13" cy="30" rx="3" ry="7"/><ellipse cx="51" cy="30" rx="3" ry="7"/><ellipse cx="18" cy="47" rx="7" ry="3"/><ellipse cx="46" cy="47" rx="7" ry="3"/><ellipse cx="32" cy="54" rx="7" ry="3"/><ellipse cx="19" cy="18" rx="3" ry="7"/><ellipse cx="45" cy="18" rx="3" ry="7"/></g>',
+ seal:'<circle cx="32" cy="32" r="24" fill="#9b2c22"/><circle cx="32" cy="32" r="17" fill="none" stroke="#e8b9a0" stroke-width="2"/><path d="M24 22h16L24 42h16z" fill="none" stroke="#e8b9a0" stroke-width="3"/>'};
+const svg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg>`;
+const ORDER=['papyrus','reed','pyramid','wheat','amphora','wreath','seal'];
+
+/* ---------- състояние ---------- */
+const fresh=()=>({name:'',pts:0,done:{},items:[],chrono:false});
+let S;try{S=JSON.parse(localStorage.getItem('tq-demo'))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem('tq-demo',JSON.stringify(S))}catch(e){}};
+const done=id=>S.done[id]||[];
+const complete=i=>CH[i].tasks&&done(CH[i].id).length>=CH[i].tasks.length;
+const status=i=>!CH[i].tasks?(complete(1)?'soon':'lock'):i===0||complete(i-1)?(complete(i)?'done':'open'):'lock';
+
+/* ---------- звук ---------- */
+let AC;function tone(f,d=.12,type='sine',v=.08){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle'),i*90));
+
+/* ---------- UI помощници ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
+function modal(html,btns){$('#mBody').innerHTML=html;const b=$('#mBtns');b.innerHTML='';btns.forEach(([t,fn,cls])=>{const x=document.createElement('button');x.className='btn '+(cls||'');x.textContent=t;x.onclick=fn;b.appendChild(x)});$('#modal').hidden=false;b.firstChild&&b.firstChild.focus()}
+const close=()=>{$('#modal').hidden=true};
+function pts(){$('#pts').textContent=S.pts+' т.'}
+
+/* ---------- 3D ---------- */
+const HAS3D=!!window.THREE;if(!HAS3D)document.body.classList.add('no3d');
+const stages=[];let rnd;const seed=n=>{let s=n;rnd=()=>(s=s*16807%2147483647)/2147483647};
+function Stage(canvas,o){
+ const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+ r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=!!o.shadow;r.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);
+ scene.add(new THREE.HemisphereLight(0xfff3dc,0x5a3d22,.8));
+ const d=new THREE.DirectionalLight(0xffe0b0,1.1);d.position.set(3,6,4);
+ if(o.shadow){d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-5,right:5,top:5,bottom:-5});d.shadow.radius=4}
+ scene.add(d);const w=new THREE.PointLight(0xffa850,.6,10);w.position.set(-3,2.5,2);scene.add(w);
+ const st={r,scene,camera,L:new THREE.Vector3(...o.look),base:new THREE.Vector3(...o.cam),px:0,py:0,active:false,box:canvas.parentElement,canvas};
+ camera.position.copy(st.base);
+ const fit=()=>{const W=st.box.clientWidth,H=st.box.clientHeight;if(!W||!H)return;r.setSize(W,H,false);camera.aspect=W/H;
+  st.base.z=o.cam[2]*(o.widen?Math.min(2,Math.max(1,o.widen/camera.aspect)):1);camera.updateProjectionMatrix()};
+ st.ro=new ResizeObserver(fit);st.ro.observe(st.box);
+ st.box.addEventListener('pointermove',e=>{const b=st.box.getBoundingClientRect();st.px=(e.clientX-b.left)/b.width*2-1;st.py=-((e.clientY-b.top)/b.height*2-1)});
+ st.box.addEventListener('pointerleave',()=>{st.px=st.py=0});
+ stages.push(st);return st}
+const M=(c,x={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},x));
+const mesh=(g,m,p=[0,0,0],r=[0,0,0])=>{const x=new THREE.Mesh(g,m);x.position.set(...p);x.rotation.set(...r);return x};
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+const BUILD={
+ papyrus(){const g=new THREE.Group();seed(11);
+  const t=tex(256,192,(c,w,h)=>{c.fillStyle='#e8d09a';c.fillRect(0,0,w,h);for(let i=0;i<90;i++){c.strokeStyle=`rgba(140,100,45,${.06+rnd()*.12})`;c.beginPath();const y=rnd()*h;c.moveTo(0,y);c.lineTo(w,y+rnd()*4);c.stroke()}
+   for(let y=36;y<180;y+=34)for(let x=26,j=0;x<232;x+=26,j++){c.fillStyle=c.strokeStyle=j===0?'#a8341f':'#4a2f1d';c.lineWidth=3;const s=rnd();c.beginPath();
+    if(s<.25)c.arc(x,y,7,0,7);else if(s<.5){c.moveTo(x-8,y+8);c.lineTo(x,y-8);c.lineTo(x+8,y+8);c.closePath()}else if(s<.75){c.moveTo(x-8,y);c.lineTo(x+8,y);c.moveTo(x,y-8);c.lineTo(x,y+8)}else{c.rect(x-6,y-6,12,12)}c.stroke()}});
+  const geo=new THREE.PlaneGeometry(1.3,.95,24,1),p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.06*Math.cos(p.getX(i)*4));geo.computeVertexNormals();
+  g.add(mesh(geo,M(0xffffff,{map:t,side:THREE.DoubleSide,roughness:.95})));
+  [-.68,.68].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.06,.06,1.02,16),M(0xd6b878),[x,0,.02])));
+  g.rotation.x=-.5;g.position.y=.6;return g},
+ reed(){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(1.2,.07,.34),M(0xd9ccb0),[0,.035,0]));
+  g.add(mesh(new THREE.CylinderGeometry(.07,.07,.02,20),M(0x1a1410),[-.42,.072,0]),mesh(new THREE.CylinderGeometry(.07,.07,.02,20),M(0xa8341f),[-.24,.072,0]));
+  g.add(mesh(new THREE.BoxGeometry(.6,.02,.08),M(0x8f7c5c),[.22,.072,0]));
+  const b=new THREE.Group();b.add(mesh(new THREE.CylinderGeometry(.02,.02,1.3,8),M(0xb79a5a)),mesh(new THREE.ConeGeometry(.024,.09,8),M(0x1a1410),[0,-.69,0],[Math.PI,0,0]));
+  b.rotation.set(0,.35,Math.PI/2.2);b.position.set(.05,.2,.18);g.add(b);g.rotation.x=.45;g.position.y=.25;g.scale.setScalar(1.1);return g},
+ ticket(){const t=tex(512,256,(c,w,h)=>{c.fillStyle='#efe2c0';c.fillRect(0,0,w,h);c.strokeStyle='#4a2f1d';c.lineWidth=6;c.strokeRect(14,14,w-28,h-28);
+   c.fillStyle='#4a2f1d';c.font='800 66px Nunito, sans-serif';c.fillText('БИЛЕТ',44,96);c.font='700 36px Nunito, sans-serif';c.fillText('Русе — Варна',44,156);c.fillText('III класа • 1866',44,208);
+   c.setLineDash([10,8]);c.beginPath();c.moveTo(352,24);c.lineTo(352,232);c.stroke();c.setLineDash([]);c.strokeStyle='#b0402a';c.lineWidth=5;c.beginPath();c.arc(430,128,52,0,7);c.stroke();
+   c.fillStyle='#b0402a';c.font='800 30px Nunito, sans-serif';c.fillText('№042',394,140)});
+  const side=M(0xe6d7b2),m=[side,side,side,side,M(0xffffff,{map:t,roughness:.9}),side];
+  const x=mesh(new THREE.BoxGeometry(1.3,.65,.02),m,[0,.55,0],[-.3,.15,.06]);return x},
+ pyramid(){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(2.1,.06,1.5),M(0xe6c98f),[0,.03,0]));
+  g.add(mesh(new THREE.ConeGeometry(.95,1.15,4,1),M(0xd8b36a,{flatShading:true}),[0,.635,0],[0,Math.PI/4,0]));g.scale.setScalar(.85);return g},
+ wheat(){const g=new THREE.Group();for(let i=0;i<11;i++){const s=new THREE.Group();s.add(mesh(new THREE.CylinderGeometry(.012,.014,1.1,5),M(0xc9a04a),[0,.55,0]));
+   const e=mesh(new THREE.SphereGeometry(.05,8,6),M(0xd9b25a),[0,1.16,0]);e.scale.set(1,3,1);s.add(e);s.rotation.set((i%3-1)*.08,0,(i-5)*.06);s.position.x=(i-5)*.012;g.add(s)}
+  g.add(mesh(new THREE.TorusGeometry(.07,.018,8,20),M(0x7a4e28),[0,.42,0],[Math.PI/2,0,0]));return g},
+ amphora(){const g=new THREE.Group(),pts=[[0,0],[.1,0],[.18,.1],[.32,.35],[.34,.55],[.26,.8],[.12,.95],[.1,1.12],[.15,1.18],[.13,1.2],[0,1.2]].map(([x,y])=>new THREE.Vector2(x,y));
+  const c=M(0xb5572f,{roughness:.6,side:THREE.DoubleSide});g.add(new THREE.Mesh(new THREE.LatheGeometry(pts,36),c));
+  g.add(mesh(new THREE.TorusGeometry(.345,.015,8,48),M(0x2b1b12),[0,.55,0],[Math.PI/2,0,0]));
+  g.add(mesh(new THREE.TorusGeometry(.14,.025,8,16,Math.PI),c,[.2,.95,0],[0,0,-Math.PI/2]),mesh(new THREE.TorusGeometry(.14,.025,8,16,Math.PI),c,[-.2,.95,0],[0,0,Math.PI/2]));
+  g.scale.setScalar(.95);return g},
+ wreath(){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(.42,.022,8,48,Math.PI*1.7),M(0x5e6e33)));
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*1.7,l=mesh(new THREE.SphereGeometry(1,10,8),M(i%2?0x8aa04f:0x6f8540),[Math.cos(a)*(.42+(i%2?.05:-.05)),Math.sin(a)*(.42+(i%2?.05:-.05)),0],[0,0,a+(i%2?.5:-.5)]);l.scale.set(.03,.1,.025);g.add(l)}
+  g.rotation.set(-.35,0,-Math.PI*.35+Math.PI/2);g.position.y=.65;return g},
+ watch(){const g=new THREE.Group(),gold=M(0xe0b860,{metalness:.6,roughness:.32});
+  g.add(mesh(new THREE.CylinderGeometry(.42,.42,.1,48),gold,[0,0,0],[Math.PI/2,0,0]));
+  const t=tex(256,256,(c)=>{c.fillStyle='#f6eedc';c.fillRect(0,0,256,256);c.strokeStyle=c.fillStyle='#2b1b12';c.translate(128,128);
+   for(let i=0;i<60;i++){c.lineWidth=i%5?2:5;c.beginPath();c.moveTo(0,-112);c.lineTo(0,i%5?-104:-92);c.stroke();c.rotate(Math.PI/30)}
+   c.font='700 28px serif';c.textAlign='center';c.fillText('XII',0,-62);c.fillText('VI',0,84);c.fillText('III',70,10);c.fillText('IX',-70,10);
+   c.lineWidth=6;c.beginPath();c.moveTo(0,0);c.lineTo(36,-40);c.stroke();c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.lineTo(-10,-86);c.stroke()});
+  g.add(mesh(new THREE.CircleGeometry(.36,48),M(0xffffff,{map:t,roughness:.4}),[0,0,.052]));
+  g.add(mesh(new THREE.CylinderGeometry(.05,.05,.1,16),gold,[0,.47,0]),mesh(new THREE.TorusGeometry(.09,.02,8,24),gold,[0,.6,0],[0,Math.PI/2,0]));
+  g.position.y=.62;g.rotation.x=-.2;return g},
+ seal(){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.5,.53,.14,40),M(0x9b2c22,{roughness:.45}),[0,0,0],[Math.PI/2,0,0]));
+  const t=tex(256,256,c=>{c.fillStyle='#9b2c22';c.fillRect(0,0,256,256);c.strokeStyle=c.fillStyle='#f0c7ae';c.lineWidth=6;c.beginPath();c.arc(128,128,100,0,7);c.stroke();
+   c.beginPath();c.moveTo(88,70);c.lineTo(168,70);c.lineTo(88,170);c.lineTo(168,170);c.closePath();c.stroke();c.font='800 26px Nunito, sans-serif';c.textAlign='center';c.fillText('АРХИВ',128,212)});
+  g.add(mesh(new THREE.CircleGeometry(.46,40),M(0xffffff,{map:t,roughness:.5}),[0,0,.071]));g.position.y=.62;return g}};
+
+let PORTAL,SCENE,INV;
+if(HAS3D){
+ /* портал */
+ PORTAL=Stage($('#cvPortal'),{cam:[0,0,6.6],look:[0,0,0]});
+ const P=new THREE.Group();PORTAL.scene.add(P);const gold=M(0x9a6c34,{metalness:.55,roughness:.35});
+ P.add(new THREE.Mesh(new THREE.TorusGeometry(1.75,.05,16,140),gold));
+ const dash=new THREE.Group();for(let i=0;i<30;i++){const a=i/30*Math.PI*2,b=mesh(new THREE.BoxGeometry(.13,.035,.035),M(0xc9a65c),[Math.cos(a)*1.28,Math.sin(a)*1.28,0],[0,0,a+Math.PI/2]);dash.add(b)}P.add(dash);
+ const orb=mesh(new THREE.TorusGeometry(1.5,.018,8,120),M(0xc9a65c,{metalness:.5}),[0,0,0],[1.2,.3,0]),orb2=mesh(new THREE.TorusGeometry(2.05,.012,8,120),M(0xb98a45),[0,0,0],[.4,1.1,0]);P.add(orb,orb2);
+ seed(5);const shards=[];for(let i=0;i<14;i++){const s=mesh(new THREE.TetrahedronGeometry(.07+rnd()*.07),M(i%3?0xd9b25a:0xb5572f,{flatShading:true}));s.userData={r:1.9+rnd()*.7,a:rnd()*7,s:.2+rnd()*.4,y:(rnd()-.5)*1.2};shards.push(s);P.add(s)}
+ const pg=new THREE.BufferGeometry(),pa=new Float32Array(600);for(let i=0;i<600;i++)pa[i]=(rnd()-.5)*6;pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+ P.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xc79a52,size:.035,transparent:true,opacity:.8})));
+ let pulse=0;$('#portalBox').addEventListener('click',()=>{pulse=1;tone(196,.5,'sine',.06);tone(294,.6,'sine',.04)});
+ PORTAL.update=(t,dt)=>{dash.rotation.z-=dt*.4;orb.rotation.z+=dt*.6;orb2.rotation.z-=dt*.3;P.rotation.y+=(PORTAL.px*.5-P.rotation.y)*.05;P.rotation.x+=(-PORTAL.py*.4-P.rotation.x)*.05;
+  shards.forEach(s=>{const u=s.userData;u.a+=dt*u.s*(1+pulse*4);s.position.set(Math.cos(u.a)*u.r,u.y+Math.sin(t+u.a)*.15,Math.sin(u.a)*u.r*.5);s.rotation.x+=dt;s.rotation.y+=dt*1.3});
+  pulse*=.96;P.scale.setScalar(1+pulse*.12)};
+ /* работилница */
+ SCENE=Stage($('#cvScene'),{cam:[0,2.3,5.8],look:[0,.5,0],shadow:true,widen:1.7});
+ const tb=mesh(new THREE.BoxGeometry(8,.3,3.4),M(0x9a6a3f,{roughness:.85}),[0,-.15,0]);tb.receiveShadow=true;SCENE.scene.add(tb);
+ const G=new THREE.Group();SCENE.scene.add(G);
+ const dg=new THREE.BufferGeometry(),da=new Float32Array(360);seed(9);for(let i=0;i<360;i+=3){da[i]=(rnd()-.5)*7;da[i+1]=rnd()*3;da[i+2]=(rnd()-.5)*3}
+ dg.setAttribute('position',new THREE.BufferAttribute(da,3));SCENE.scene.add(new THREE.Points(dg,new THREE.PointsMaterial({color:0xf3d08a,size:.03,transparent:true,opacity:.7})));
+ SCENE.items=[];SCENE.sel=-1;SCENE.hov=-1;
+ SCENE.set=kinds=>{while(G.children.length)G.remove(G.children[0]);const n=kinds.length;
+  SCENE.items=kinds.map((k,i)=>{const o=BUILD[k]();o.position.x=n===1?0:(i-(n-1)/2)*1.9;if(n===1)o.scale.multiplyScalar(1.35);
+   o.userData={i,base:o.position.y,lift:0,ry:o.rotation.y};o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.root=o}});G.add(o);return o});SCENE.sel=-1};
+ const rc=new THREE.Raycaster(),v=new THREE.Vector2();
+ const pick=e=>{const b=SCENE.canvas.getBoundingClientRect();v.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));rc.setFromCamera(v,SCENE.camera);
+  const h=rc.intersectObjects(G.children,true)[0];return h?h.object.userData.root.userData.i:-1};
+ SCENE.canvas.addEventListener('pointermove',e=>{SCENE.hov=pick(e);SCENE.canvas.style.cursor=SCENE.hov>=0?'pointer':''});
+ SCENE.canvas.addEventListener('pointerleave',()=>{SCENE.hov=-1});
+ SCENE.canvas.addEventListener('click',e=>{const i=pick(e);if(i>=0)inspect(i)});
+ SCENE.update=(t,dt)=>{SCENE.items.forEach((o,i)=>{const u=o.userData,sel=i===SCENE.sel,hov=i===SCENE.hov;u.lift+=((hov?.15:0)+(sel?.3:0)-u.lift)*.12;
+   o.position.y=u.base+u.lift+Math.sin(t*1.4+i)*.03;
+   if(sel)o.rotation.y+=dt*1.1;else{o.rotation.y%=Math.PI*2;o.rotation.y+=(u.ry+Math.sin(t*.5+i)*.25-o.rotation.y)*.05}
+   const em=sel?0x3a2810:hov?0x241808:0;o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(em)})});
+  for(let i=1;i<360;i+=3){da[i]+=dt*.06;if(da[i]>3)da[i]=0}dg.attributes.position.needsUpdate=true};
+ /* пиедестал в инвентара */
+ INV=Stage($('#cvInv'),{cam:[0,1.5,4.6],look:[0,.5,0],shadow:true,widen:1.1});
+ const ped=mesh(new THREE.CylinderGeometry(.95,1.05,.25,48),M(0xe3cfa8),[0,-.125,0]);ped.receiveShadow=true;INV.scene.add(ped);
+ INV.set=k=>{if(INV.obj)INV.scene.remove(INV.obj);INV.obj=BUILD[k]();INV.obj.traverse(m=>{if(m.isMesh)m.castShadow=true});INV.scene.add(INV.obj)};
+ INV.update=(t,dt)=>{if(INV.obj)INV.obj.rotation.y+=dt*.6};
+ let last=performance.now();
+ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  for(const s of stages){if(!s.active)continue;s.update&&s.update(t,dt);const c=s.camera.position;
+   c.x+=(s.base.x+s.px*.45-c.x)*.06;c.y+=(s.base.y+s.py*.3-c.y)*.06;c.z+=(s.base.z-c.z)*.08;s.camera.lookAt(s.L);s.r.render(s.scene,s.camera)}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+
+/* ---------- навигация ---------- */
+let screen='start';
+function go(to,instant){
+ if(to==='profile')return profile();
+ if(to!=='start'&&!S.name){show('start');askName();return}
+ const swap=()=>{show(to);render(to)};
+ if(instant||to===screen||matchMedia('(prefers-reduced-motion: reduce)').matches)return swap();
+ const w=$('#warp');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');tone(330,.25,'sine',.04);setTimeout(swap,320)}
+function show(to){screen=to;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+to));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===to));
+ if(HAS3D){PORTAL.active=to==='start';SCENE.active=to==='mission';INV.active=to==='inv'}window.scrollTo({top:0})}
+function render(to){if(to==='map')renderMap();if(to==='inv')renderInv();if(to==='chrono')renderChrono();if(to==='start')renderStart()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* ---------- старт и профил ---------- */
+function renderStart(){$('#pStatus').textContent=S.name?'изследовател '+S.name:'времеви разрив';$('#pStatus2').textContent=S.name?`${S.items.length} от ${ORDER.length} следи възстановени`:'Нужен е изследовател'}
+function askName(fresh){$('#pform').hidden=false;$('#startBtns').hidden=true;$('#plabel').textContent=fresh&&S.name?`Нов профил ще изтрие напредъка на ${S.name}. Как да те наричаме?`:'Как да те наричаме, изследователю?';$('#pname').focus()}
+$('#bNew').onclick=()=>askName(true);
+$('#bIn').onclick=()=>{if(S.name){toast('Добре дошъл обратно, '+S.name+'!');go('map')}else askName()};
+$('#pform').onsubmit=e=>{e.preventDefault();const n=$('#pname').value.trim();if(!n){$('#pname').focus();return}
+ S=fresh();S.name=n;save();pts();$('#pform').hidden=true;$('#startBtns').hidden=false;renderStart();chime();
+ modal(`<h3>Здравей, ${esc(n)}!</h3><p>Аз съм Ехо — гласът на Архива на времето. Една буря разпиля предмети из епохите. Намери онези, които не са на мястото си, и възстанови историята.</p><p>Можеш да въртиш сцените с мишката и да докосваш предметите, за да ги разгледаш.</p>`,[['Към картата',()=>{close();go('map')}]])};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function profile(){if(!S.name){go('start');askName();return}
+ const ch=CH.filter((c,i)=>complete(i)).length;
+ modal(`<h3>Профил: ${esc(S.name)}</h3><p>Точки: <b>${S.pts}</b><br>Следи в инвентара: <b>${S.items.length} от ${ORDER.length}</b><br>Завършени глави: <b>${ch} от 5</b><br>Хронология: <b>${S.chrono?'възстановена':'чака проверка'}</b></p>`,
+ [['Затвори',close],['Нулирай напредъка',function(){if(this.dataset.c){S=fresh();save();pts();close();go('start')}else{this.dataset.c=1;this.textContent='Сигурен ли си? Натисни пак'}},'b3']])}
+
+/* ---------- карта ---------- */
+function renderMap(){const n=CH.filter((c,i)=>complete(i)).length,nx=CH.findIndex((c,i)=>status(i)==='open');
+ $('#mapSub').textContent=`${n} от 5 глави възстановени`+(nx>=0?` • Продължи от ${CH[nx].name}`:' • Демото е завършено — опитай хронологията!');
+ $('#chapters').innerHTML=CH.map((c,i)=>{const st=status(i),d=c.tasks?done(c.id).length:0,tot=c.tasks?c.tasks.length:0;
+  const lab={done:'Завършена',open:'Достъпна',lock:'Заключена',soon:'Заключена'}[st];
+  const note={done:`Артефакти: ${d}`,open:d?`${d} от ${tot} задачи`:`${tot} задачи`,lock:'Завърши предишната глава',soon:'Очаквай в пълната игра'}[st];
+  const btn={done:'Преговор',open:d?'Продължи':'Започни',lock:'Недостъпна',soon:'Недостъпна'}[st];
+  return `<div class="card ch ${st==='lock'||st==='soon'?'lock':''}"><div class="num">0${i+1}</div><b>${c.name}</b><span class="st">${lab}</span><span class="note">${note}</span>
+   <div class="bar"><i style="width:${tot?d/tot*100:0}%"></i></div><button class="btn" data-ch="${i}" ${st==='lock'||st==='soon'?'disabled':''}>${btn}</button></div>`}).join('');
+ document.querySelectorAll('.ch').forEach(el=>{el.onpointermove=e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;el.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg) translateZ(10px)`};el.onpointerleave=()=>{el.style.transform=''}})}
+$('#chapters').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||b.disabled)return;const i=+b.dataset.ch,c=CH[i];
+ modal(`<p class="crumb">${c.name} • ${c.place}</p><h3>${c.guide}</h3><p>${c.intro}</p>`,[['Влез в мисията',()=>{close();startCh(i)}]])});
+
+/* ---------- мисия ---------- */
+let cur;
+function startCh(i){const d=done(CH[i].id),t=CH[i].tasks.findIndex((x,j)=>!d.includes(j));cur={ch:i,t:t<0?0:t,review:t<0};go('mission');setTimeout(renderTask,HAS3D?340:0)}
+function renderTask(){const c=CH[cur.ch],T=c.tasks[cur.t];Object.assign(cur,{hint:false,wrong:0,seen:new Set(),over:false});
+ $('#mCrumb').textContent=`Мисия • ${c.name}`;$('#mTitle').textContent=T.title;$('#mPlace').textContent=c.place;
+ $('#who').textContent=c.guide;$('#say').textContent=T.line;$('#echoQ').textContent=T.q;$('#fb').textContent='';$('#fb').className='fb';
+ $('#mFoot').textContent=`Задача ${cur.t+1} / ${c.tasks.length} • Без таймер`+(cur.review?' • Преговор без точки':'');$('#bHint').disabled=false;
+ const objs=T.type==='odd'?T.items:[{k:T.obj,name:T.objName}];
+ $('#chips').innerHTML=objs.map((o,i)=>`<button class="chip" data-i="${i}">${T.type==='odd'?o.name:'Разгледай: '+o.name}</button>`).join('');
+ $('#answers').innerHTML=(T.type==='odd'?T.items.map(x=>x.label):T.opts).map((t,i)=>`<button class="ans" data-a="${i}">${t}</button>`).join('');
+ $('#sceneHint').textContent=HAS3D?'Завърти сцената с мишката и избери обект, за да прочетеш следата.':'Избери обект, за да прочетеш следата.';
+ if(HAS3D)SCENE.set(objs.map(o=>o.k));echo()}
+function echo(){const T=CH[cur.ch].tasks[cur.t];$('#echoH').textContent=T.type==='odd'?`Ехо / Следа ${cur.seen.size} от ${T.items.length}`:'Ехо / Въпрос'}
+function inspect(i){const T=CH[cur.ch].tasks[cur.t];cur.seen.add(i);if(HAS3D)SCENE.sel=i;tone(440+i*110,.12,'triangle',.05);
+ if(T.type==='odd'){$('#who').textContent='Следа: '+T.items[i].name;$('#say').textContent=T.items[i].clue}else{$('#who').textContent=T.objName;$('#say').textContent=T.look}
+ document.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('sel',+c.dataset.i===i);if(cur.seen.has(+c.dataset.i))c.classList.add('seen')});echo()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)inspect(+b.dataset.i)});
+$('#bHint').onclick=()=>{const T=CH[cur.ch].tasks[cur.t];cur.hint=true;$('#bHint').disabled=true;$('#who').textContent='Ехо';$('#say').textContent=T.hint;$('#fb').className='fb';$('#fb').textContent='Подсказката струва 25 точки.';tone(600,.15,'triangle',.05)};
+$('#answers').addEventListener('click',e=>{const b=e.target.closest('.ans');if(!b||cur.over)return;const c=CH[cur.ch],T=c.tasks[cur.t],a=+b.dataset.a;
+ if(a===T.ok){cur.over=true;b.classList.add('good');document.querySelectorAll('.ans').forEach(x=>x.disabled=true);$('#fb').className='fb ok';$('#fb').textContent=T.win;chime();
+  if(T.type==='odd'&&HAS3D)SCENE.sel=a;
+  const first=!done(c.id).includes(cur.t),p=first&&!cur.review?Math.max(25,100-25*cur.wrong-(cur.hint?25:0)):0;
+  if(first){S.done[c.id]=[...done(c.id),cur.t];S.pts+=p;if(!S.items.includes(T.reward))S.items.push(T.reward);save();pts()}
+  setTimeout(()=>reward(T.reward,p),900)}
+ else{cur.wrong++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');b.disabled=true;tone(150,.25,'square',.04);$('#fb').className='fb no';$('#fb').textContent='Не съвсем. '+(T.no[a]||'Огледай пак следите.')}});
+function reward(k,p){const c=CH[cur.ch],last=cur.t>=c.tasks.length-1,r=REW[k];
+ modal(`<div class="flip"><div>${svg(k)}</div></div><p class="crumb" style="text-align:center">Нова следа в инвентара</p><h3 style="text-align:center">${r.name}</h3><p>${r.desc}</p>${p?`<p><b>+${p} точки</b></p>`:''}`,
+  [[last?'Завърши главата':'Следваща задача',()=>{close();if(last)chapterDone();else{cur.t++;renderTask()}}],['Виж в инвентара',()=>{close();invSel=k;go('inv')},'b3']])}
+function chapterDone(){const c=CH[cur.ch],end=cur.ch===1;chime();
+ modal(`<div class="flip"><div>${svg(end?'wreath':'pyramid')}</div></div><h3 style="text-align:center">${c.name}: главата е възстановена!</h3><p>${end?'Това е краят на демото. В пълната игра те очакват Средновековието, Ренесансът и Индустриалната епоха. Опитай и Хронологията, за да спечелиш Архивния печат.':'Архивът се стабилизира. Следващата врата — Античността — вече е отключена на картата.'}</p><p>Общо точки: <b>${S.pts}</b></p>`,
+ [[end?'Към хронологията':'Към картата',()=>{close();go(end?'chrono':'map')}],...(end?[['Към картата',()=>{close();go('map')},'b3']]:[])])}
+
+/* ---------- инвентар ---------- */
+let invSel=null;
+function renderInv(){if(!invSel||!S.items.includes(invSel))invSel=S.items[S.items.length-1]||null;
+ $('#slots').innerHTML=ORDER.map(k=>{const has=S.items.includes(k);return `<button class="slot ${k===invSel?'sel':''}" data-k="${k}" ${has?'':'disabled'}>${has?svg(k)+REW[k].name:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">?</text></svg>Неоткрита'}</button>`}).join('');
+ const r=invSel&&REW[invSel];$('#iName').textContent=r?r.name:'Какво разказва този предмет?';$('#iDesc').textContent=r?r.desc:'Все още нямаш следи. Започни мисия от картата.';
+ $('#bSrc').hidden=!r;$('#iSrc').textContent='';if(HAS3D)INV.set(invSel||'papyrus')}
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||b.disabled)return;invSel=b.dataset.k;tone(520,.1,'triangle',.05);renderInv()});
+$('#bSrc').onclick=()=>{$('#iSrc').textContent='Как го знаем? '+REW[invSel].src};
+
+/* ---------- хронология ---------- */
+let order=[0,1,3,2,4],cHints=0,cTries=0;
+function renderChrono(mark=[],bad=[],moved=-1){if(S.chrono)order=[0,1,2,3,4];
+ $('#events').innerHTML=order.map((v,i)=>{const e=EV[v];return `<li class="ev ${mark.includes(i)?'mark':''} ${bad.includes(i)?'bad':''} ${moved===i?'moved':''}"><div class="t"><span class="era">${e.e}</span><b>${e.t}</b></div>
+  ${S.chrono?`<span class="yr">${e.y}</span>`:`<div class="arr"><button data-m="${i}" data-d="-1" aria-label="По-рано" ${i===0?'disabled':''}>↑ По-рано</button><button data-m="${i}" data-d="1" aria-label="По-късно" ${i===4?'disabled':''}>По-късно ↓</button></div>`}</li>`}).join('');
+ $('#bCheck').disabled=$('#bCHint').disabled=S.chrono;if(S.chrono){$('#cfb').className='fb ok';$('#cfb').textContent='Хронологията е възстановена. Архивният печат е в инвентара ти.'}}
+$('#events').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,j=i+ +b.dataset.d;[order[i],order[j]]=[order[j],order[i]];tone(380,.08,'triangle',.04);$('#cfb').textContent='';renderChrono([],[],j)});
+$('#bCHint').onclick=()=>{const i=order.findIndex((v,k)=>k<4&&v>order[k+1]);if(i<0)return;cHints++;$('#cfb').className='fb';$('#cfb').textContent='Тези две събития са разменени.';renderChrono([i,i+1])};
+$('#bCheck').onclick=()=>{const bad=order.map((v,i)=>v!==i?i:-1).filter(i=>i>=0);
+ if(!bad.length){const p=Math.max(50,150-25*cHints-10*cTries);S.chrono=true;S.pts+=p;if(!S.items.includes('seal'))S.items.push('seal');save();pts();chime();renderChrono();
+  setTimeout(()=>modal(`<div class="flip"><div>${svg('seal')}</div></div><h3 style="text-align:center">Архивният печат е твой!</h3><p>${REW.seal.desc}</p><p><b>+${p} точки</b></p>`,[['Виж в инвентара',()=>{close();invSel='seal';go('inv')}],['Затвори',close,'b3']]),700)}
+ else{cTries++;tone(150,.25,'square',.04);$('#cfb').className='fb no';$('#cfb').textContent=`${bad.length} карти не са на мястото си. Опитай пак.`;renderChrono([],bad)}};
+
+/* ---------- старт ---------- */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close()});
+pts();show('start');renderStart();
+}
+</script>
+</body>
+</html>
