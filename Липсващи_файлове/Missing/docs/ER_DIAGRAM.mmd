@@ -1,11 +1,11 @@
 erDiagram
-    AUTH_USERS ||--o| PROFILES : owns
-    PROFILES ||--o{ PLAYER_PROGRESS : tracks
-    ERAS ||--o{ PLAYER_PROGRESS : has
-    ERAS ||--o{ EVENTS : contains
-    ERAS ||--o{ QUESTS : contains
-    ERAS ||--o| ARTIFACTS : rewards
-    PROFILES ||--o{ QUEST_PROGRESS : solves
-    QUESTS ||--o{ QUEST_PROGRESS : records
-    PROFILES ||--o{ INVENTORY : owns
-    ARTIFACTS ||--o{ INVENTORY : collected
+    AUTH_USERS ||--o| profiles : identity
+    profiles ||--o{ player_progress : owns
+    profiles ||--o{ quest_progress : owns
+    profiles ||--o{ inventory : owns
+    eras ||--o{ events : contains
+    eras ||--o{ quests : contains
+    eras ||--o| artifacts : rewards
+    eras ||--o{ player_progress : tracks
+    quests ||--o{ quest_progress : tracks
+    artifacts ||--o{ inventory : collected

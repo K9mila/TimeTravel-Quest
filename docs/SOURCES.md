@@ -19,3 +19,15 @@ Nunito, Google Fonts, SIL Open Font License 1.1. Файловете и лице�
 
 ## Допълнително задание
 Etap_1_Google_Classroom_10_klas.docx — предоставен от потребителя документ за Етап 1, прочетен на 09.11.2026. Съдържа срок 14.11.2026, седем задачи и критерии за 20 точки. Заедно с 06_TimeTravel_Quest.docx определя съдържанието на този пакет.
+
+
+## Етап 2 — прегледани източници, 22.11.2026
+- Papyrus in Ancient Egypt, The Metropolitan Museum of Art: https://www.metmuseum.org/essays/papyrus-in-ancient-egypt — материалът папирус и употребата му.
+- Scribe's Palette and Brushes, The Met, 14.1.393a–d: https://www.metmuseum.org/art/collection/search/544302 — тръстикови четки, палитра и папирус.
+- The Stockton & Darlington Railway, Hopetown: https://www.hopetowndarlington.co.uk/stories/the-stockton-darlington-railway/ — откриване на 27.09.1825. Не твърдим, че това е първата железница изобщо.
+- Supabase Auth: https://supabase.com/docs/reference/javascript/auth-signup
+- Supabase RPC: https://supabase.com/docs/reference/javascript/rpc
+- Supabase SQL функции: https://supabase.com/docs/guides/database/functions
+- Supabase RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
+
+Сцената и историята са художествена учебна рамка. Не са копирани музейни изображения. Използвани са CSS форми и системни символи. Nunito е включен с OFL лиценз в assets/fonts/OFL.txt. Кодът за Supabase се проверява допълнително в реалния проект.
