@@ -1,0 +1,88 @@
+erDiagram
+    direction TB
+    auth_users {
+        uuid id PK
+    }
+    profiles {
+        uuid id PK,FK
+        text display_name
+        timestamptz created_at
+    }
+    player_progress {
+        uuid user_id PK,FK "composite PK"
+        uuid era_id PK,FK "composite PK"
+        text status
+        smallint difficulty
+        smallint success_streak
+        smallint error_streak
+        timestamptz updated_at
+    }
+    quest_progress {
+        uuid user_id PK,FK "composite PK"
+        uuid quest_id PK,FK "composite PK"
+        integer attempts
+        boolean solved
+        boolean first_correct "nullable"
+        boolean hint_used
+        timestamptz updated_at
+    }
+    inventory {
+        uuid user_id PK,FK "composite PK"
+        uuid artifact_id PK,FK "composite PK"
+        timestamptz acquired_at
+    }
+    eras {
+        uuid id PK
+        text title
+        text title_en
+        smallint sort_order UK
+        text intro
+        text intro_en
+        text character_name
+        text character_dialogue
+    }
+    events {
+        uuid id PK
+        uuid era_id FK
+        text title
+        text title_en
+        integer year
+        text source_url
+    }
+    quests {
+        uuid id PK
+        uuid era_id FK "UNIQUE era_id + sort_order"
+        text prompt
+        text prompt_en
+        text type
+        smallint difficulty
+        smallint sort_order "UNIQUE era_id + sort_order"
+        jsonb options
+        jsonb correct_answer
+        text hint
+        text hint_en
+        text explanation
+        text explanation_en
+        text source_url
+        boolean verified
+    }
+    artifacts {
+        uuid id PK
+        uuid era_id FK,UK
+        text name
+        text name_en
+        text description
+        text description_en
+        text source_url
+        text image_path "nullable"
+    }
+    auth_users ||--o| profiles : "id"
+    profiles ||--o{ player_progress : "user_id"
+    profiles ||--o{ quest_progress : "user_id"
+    profiles ||--o{ inventory : "user_id"
+    eras ||--o{ player_progress : "era_id"
+    eras ||--o{ events : "era_id"
+    eras ||--o{ quests : "era_id"
+    eras ||--o| artifacts : "era_id"
+    quests ||--o{ quest_progress : "quest_id"
+    artifacts ||--o{ inventory : "artifact_id"
