@@ -1,21 +1,17 @@
--- TimeTravel Quest / „Счупеният архив“ — schema.sql
--- Paste the whole file in Supabase → SQL Editor → New query → Run.
--- 3 related tables: players 1—N progress N—1 missions
 
--- 1) Мисии (съдържание на играта, BG + EN)
 create table if not exists missions (
-  id            text primary key,                 -- напр. 'egypt-1'
-  chapter       text not null,                    -- 'egypt', 'antiq', 'timeline'
+  id            text primary key,                
+  chapter       text not null,                    
   position      int  not null check (position > 0),
   type          text not null check (type in ('odd','quiz','chrono')),
-  objects       text not null default '',         -- 3D обекти, разделени със запетая
-  correct_index int  not null default 0,          -- индекс на верния отговор
-  reward        text not null,                    -- артефакт за инвентара
-  content       jsonb not null,                   -- {"bg": {...}, "en": {...}}
+  objects       text not null default '',        
+  correct_index int  not null default 0,          
+  reward        text not null,                    
+  content       jsonb not null,                   
   unique (chapter, position)
 );
 
--- 2) Играчи (профил без парола — само име)
+
 create table if not exists players (
   id         uuid primary key default gen_random_uuid(),
   name       text not null check (char_length(trim(name)) between 1 and 20),
@@ -23,7 +19,7 @@ create table if not exists players (
   created_at timestamptz not null default now()
 );
 
--- 3) Напредък (коя мисия е решена, с колко точки)
+
 create table if not exists progress (
   id            bigint generated always as identity primary key,
   player_id     uuid not null references players(id) on delete cascade,
@@ -32,17 +28,15 @@ create table if not exists progress (
   hints_used    int  not null default 0 check (hints_used >= 0),
   wrong_answers int  not null default 0 check (wrong_answers >= 0),
   completed_at  timestamptz not null default now(),
-  unique (player_id, mission_id)                  -- всяка мисия носи точки само веднъж
+  unique (player_id, mission_id)  
 );
 
--- Права за публичния ключ (anon). Без тях новите Supabase проекти отказват достъп до таблиците.
+
 grant usage on schema public to anon, authenticated;
 grant select on missions to anon, authenticated;
 grant select, insert on players to anon, authenticated;
 grant select, insert on progress to anon, authenticated;
 
--- Правила за достъп (RLS): публичният ключ може само да чете мисии
--- и да създава/чете играчи и напредък. Не може да трие или променя.
 alter table missions enable row level security;
 alter table players  enable row level security;
 alter table progress enable row level security;
@@ -60,7 +54,7 @@ create policy "progress can be saved" on progress for insert to anon, authentica
 drop policy if exists "progress is readable" on progress;
 create policy "progress is readable" on progress for select to anon, authenticated using (true);
 
--- Тестови данни: 6 мисии + хронология (BG и EN)
+
 insert into missions (id, chapter, position, type, objects, correct_index, reward, content) values
 ('egypt-1', 'egypt', 1, 'odd', 'papyrus,reed,ticket', 2, 'papyrus', '{"bg":{"title":"Предметът, който не принадлежи тук","line":"„Разгледай записите ми. Един предмет е попаднал тук по погрешка.“","items":[{"name":"Папирус","label":"Папирусният запис","clue":"Лист от стъблата на растението папирус, което расте покрай Нил. Писарите водели на него сметки и писма."},{"name":"Тръстика","label":"Тръстиковата четка","clue":"Тънка тръстика, чийто край писарят сдъвквал на четчица. До нея — палитра с черно и червено мастило."},{"name":"Билет","label":"Железопътният билет","clue":"Хартиен билет за влак Русе — Варна, 1866 г. Първите обществени железници се появяват едва през XIX век."}],"q":"Провери за какво се използва всеки предмет. Кой противоречи на контекста на работилницата?","hint":"Кой предмет има нужда от машина, изобретена хиляди години по-късно?","win":"Точно така! Железниците се появяват през XIX век — около 4000 години след писарите на Египет.","no":["Папирусът е основният материал за писане в Египет. Той е на мястото си.","Тръстиковата четка е инструментът на всеки писар. Тя принадлежи тук."]},"en":{"title":"The object that doesn’t belong here","line":"“Look through my records. One object ended up here by mistake.”","items":[{"name":"Papyrus","label":"The papyrus record","clue":"A sheet made from the stems of the papyrus plant, which grows along the Nile. Scribes used it for accounts and letters."},{"name":"Reed","label":"The reed brush","clue":"A thin reed whose tip the scribe chewed into a small brush. Next to it is a palette with black and red ink."},{"name":"Ticket","label":"The railway ticket","clue":"A paper train ticket, Ruse — Varna, 1866. The first public railways appeared only in the 19th century."}],"q":"Check what each object is used for. Which one doesn’t fit the workshop?","hint":"Which object needs a machine invented thousands of years later?","win":"Exactly! Railways appeared in the 19th century — about 4,000 years after the scribes of Egypt.","no":["Papyrus was the main writing material in Egypt. It belongs here.","The reed brush is every scribe’s tool. It belongs here."]}}'::jsonb),
 ('egypt-2', 'egypt', 2, 'quiz', 'reed', 0, 'reed', '{"bg":{"title":"Черно и червено","line":"„Без мастило писарят е безсилен. Погледни палитрата ми.“","objName":"Палитра","look":"Палитрата има две вдлъбнатини с изсъхнало мастило — една тъмна и една с цвят на ръжда.","q":"Какви цветове мастило използвали египетските писари най-често?","opts":["Черно и червено","Синьо и зелено","Златно и сребърно"],"hint":"Огледай гнездата на палитрата — единият цвят идва от сажди, другият от червена глина (охра).","win":"Браво! Черното било за основния текст, а червеното — за заглавия и важни думи.","no":["","Синьото и зеленото се използвали в рисунките по стените, но не и за писане.","Златото и среброто били скъпи — с тях се украсявало, не се пишело."]},"en":{"title":"Black and red","line":"“Without ink, a scribe is powerless. Take a look at my palette.”","objName":"Palette","look":"The palette has two hollows with dried ink — one dark and one the colour of rust.","q":"Which ink colours did Egyptian scribes use most often?","opts":["Black and red","Blue and green","Gold and silver"],"hint":"Look at the palette’s wells — one colour comes from soot, the other from red clay (ochre).","win":"Well done! Black was for the main text and red for headings and important words.","no":["","Blue and green were used in wall paintings, but not for writing.","Gold and silver were expensive — they were used for decoration, not for writing."]}}'::jsonb),
