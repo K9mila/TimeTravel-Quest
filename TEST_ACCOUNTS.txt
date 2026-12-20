@@ -1,0 +1,10 @@
+TimeTravel Quest — тестови акаунти (НЕ качвай този файл в GitHub!)
+Предай ги само в Google Classroom.
+
+Администратор
+  Имейл:  admin@timetravel-quest.test
+  Парола: 0JEyyLA5BN-71
+
+Играч
+  Имейл:  player@timetravel-quest.test
+  Парола: euchtjIXyU-00
